@@ -104,7 +104,11 @@ static const char *option_value(const char *key)
 #define MAX_H 640
 ECL_INVISIBLE static uint32_t g_picture[MAX_W * MAX_H];
 static int g_width = 384, g_height = 272;
-static int g_render = 1;
+/* The drawing switch is in no savestate, with the picture: a Turbo seek runs
+ * frames without drawing them, and a state stored on the way must be the same
+ * bytes as one stored after the same frames drawn. The size stays in the
+ * state and is worked out on every frame, drawn or not. */
+ECL_INVISIBLE static int g_render = 1;
 
 /* ---- the sound ---------------------------------------------------------- */
 #define MAX_SAMPLES 4096
@@ -347,11 +351,12 @@ static bool environment(unsigned cmd, void *data)
 
 static void video_refresh(const void *data, unsigned width, unsigned height, size_t pitch)
 {
-	if (!data || !g_render) return;
+	if (!data) return;
 	if (width > MAX_W) width = MAX_W;
 	if (height > MAX_H) height = MAX_H;
 	g_width = (int)width;
 	g_height = (int)height;
+	if (!g_render) return;
 	for (unsigned y = 0; y < height; y++)
 	{
 		const uint32_t *src = (const uint32_t *)((const uint8_t *)data + y * pitch);

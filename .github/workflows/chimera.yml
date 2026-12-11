@@ -121,7 +121,7 @@ jobs:
           [ "$rc" -eq 0 ]
           for t in source:patched package:fresh package:controls package:key-names c64:runs c64:joystick c64:p1-port \
                    c64:keyboard c64:lag c64:sandbox c64:state-every-frame c64:state-other-box c64:state-rewind c64:clock \
-                   c64:disk-write c64:disk-change refused:no-game engine:c64; do
+                   c64:disk-write c64:disk-change refused:no-game engine:c64 engine:turbo-states; do
             grep -q "^$t  *PASS " gate.out || { echo "$t did not pass"; exit 1; }
           done
 

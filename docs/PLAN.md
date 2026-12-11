@@ -84,3 +84,27 @@ program and Jupiter Lander in Chimera's window, the RAM Chimera's headless
 runner leaves); Chimera's package checks 18. On Windows, Chimera's
 headless runner plays the test program, Jupiter Lander and 8,000 frames of
 Ninja's tape to the same memory as on Linux.
+
+## 2026-12-11: the drawing switch is in no savestate (Chimera's turbo states check)
+
+With Turbo seek on, Chimera runs the frames of a seek without drawing them
+(`SetRenderingEnabled(0)`) and stores states on the way. The picture handed
+out was already in no state, but the drawing switch (`g_render`) was, so a
+state stored on such a frame held the switch turned off, and was not the
+same bytes as one stored on the same frame played normally; TAStudio's
+state history check reported it as bad. The switch is now `ECL_INVISIBLE`.
+The picture's size (`g_width`, `g_height`) was written only on frames
+drawn too; it stays in the state and is now worked out on every frame,
+drawn or not. VICE draws every frame whatever the switch says (the switch
+only stops the copy to the picture handed out), so nothing the program can
+read changed, and the states are the same size.
+
+The owner decided that every core's test script runs Chimera's check for
+this (user-decided, 2026-12-10): `engine:turbo-states` plays the test
+program's project and compares the states at frames 200, 400 and 600
+stored drawn and not drawn (`chimera-run --check-turbo-states`, about 27 s).
+The picture changes while autostart types RUN, before frame 200. Before
+the change the check named `g_render`; with `g_render` put back, broken on
+purpose, it failed and named it again.
+With Jupiter Lander (not in CI) it passed at frames 300, 800 and 1499 of an
+idle movie (58 s).
